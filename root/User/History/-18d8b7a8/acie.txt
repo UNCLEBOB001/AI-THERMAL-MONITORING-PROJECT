@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+python-dotenv
+numpy
+pandas
+tensorflow
+scikit-learn
+joblib
+requests
+python-multipart
+psycopg2-binary
+sqlalchemy
