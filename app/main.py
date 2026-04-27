@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes import thermal, infrastructure, predictions, mitigation, alerts
+from app.routes import detect, monitor, mitigate, predictions
 
 app = FastAPI(
     title="Urban Heat Monitoring API",
@@ -16,11 +16,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(thermal.router, prefix="/api/thermal", tags=["Thermal Data"])
-app.include_router(infrastructure.router, prefix="/api/infrastructure", tags=["Infrastructure"])
+app.include_router(detect.router, prefix="/api/detect", tags=["Detection"])
+app.include_router(monitor.router, prefix="/api/monitor", tags=["Monitoring"])
+app.include_router(mitigate.router, prefix="/api/mitigate", tags=["Mitigation"])
 app.include_router(predictions.router, prefix="/api/predictions", tags=["Predictions"])
-app.include_router(mitigation.router, prefix="/api/mitigation", tags=["Mitigation"])
-app.include_router(alerts.router, prefix="/api/alerts", tags=["Alerts"])
 
 @app.get("/")
 def root():
