@@ -1,2 +1,3 @@
-2026/04/19-22:22:42.117 be4 Creating DB /home/hunterx/Music/urban_heat_backend/root/Session Storage since it was missing.
-2026/04/19-22:22:42.126 be4 Reusing MANIFEST /home/hunterx/Music/urban_heat_backend/root/Session Storage/MANIFEST-000001
+2026/04/28-01:19:07.640 213b Reusing MANIFEST /home/hunterx/Music/urban_heat_backend/root/Session Storage/MANIFEST-000001
+2026/04/28-01:19:07.641 213b Recovering log #3
+2026/04/28-01:19:07.644 213b Reusing old log /home/hunterx/Music/urban_heat_backend/root/Session Storage/000003.log 

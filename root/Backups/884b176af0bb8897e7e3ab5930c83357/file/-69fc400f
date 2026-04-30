@@ -1,0 +1,9 @@
+file:///home/hunterx/Music/urban_heat_backend/.env {"mtime":1777546871784,"ctime":1776603989979,"size":577,"etag":"3g1adjmkkij","orphaned":false,"typeId":""}
+DATABASE_URL=postgresql://user:password@localhost:5432/urban_heat_db
+GOES16_SATELLITE_ENDPOINT=https://goes16-api.example.com
+SMS_GATEWAY_URL=https://sms-api.example.com
+SMS_API_KEY=your_sms_api_key_here
+DRONE_API_ENDPOINT=https://drone-control.example.com
+LSTM_MODEL_PATH=models/lstm_thermal_model.h5
+SUPABASE_URL=https://noxgskxbpmcglneecrpw.supabase.co
+SUPABASE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5veGdza3hicG1jZ2xuZWVjcnB3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc1MzEzNTAsImV4cCI6MjA5MzEwNzM1MH0.iIKfWHrnL2qFWAR5tP-wHDJv5HC6GzItpeoRNQC9yg0s

@@ -4,8 +4,8 @@ from app.routes import detect, monitor, mitigate, predictions
 
 app = FastAPI(
     title="Urban Heat Monitoring API",
-    description="Real-time thermal monitoring for Nigerian infrastructure",
-    version="1.0.0"
+    description="AI-driven real-time thermal monitoring for Nigerian infrastructure",
+    version="2.0.0"
 )
 
 app.add_middleware(
@@ -23,7 +23,12 @@ app.include_router(predictions.router, prefix="/api/predictions", tags=["Predict
 
 @app.get("/")
 def root():
-    return {"message": "Urban Heat Monitoring System API", "status": "running"}
+    return {
+        "message": "Urban Heat Monitoring System API",
+        "version": "2.0.0",
+        "status": "running",
+        "database": "supabase"
+    }
 
 @app.get("/health")
 def health_check():

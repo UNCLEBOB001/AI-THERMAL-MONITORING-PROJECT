@@ -1,16 +1,9 @@
 from fastapi import APIRouter
 from datetime import datetime
 from app.services.ml_prediction import predict_temperature
+from app.services.db_service import get_all_assets, get_recent_alerts, save_alert, get_asset
 
 router = APIRouter()
-
-assets = {
-    "TR-001": {"ndvi": 0.15, "ndbi": 0.42, "ndwi": -0.10, "city": "Lagos", "type": "transformer"},
-    "TR-002": {"ndvi": 0.12, "ndbi": 0.45, "ndwi": -0.08, "city": "Lagos", "type": "transformer"},
-    "RD-001": {"ndvi": 0.18, "ndbi": 0.38, "ndwi": -0.05, "city": "Lagos", "type": "asphalt_road"},
-    "RF-001": {"ndvi": 0.10, "ndbi": 0.50, "ndwi": -0.12, "city": "Lagos", "type": "iron_roof"},
-    "RW-001": {"ndvi": 0.20, "ndbi": 0.35, "ndwi": -0.03, "city": "Abuja", "type": "rail_line"},
-}
 
 def get_status(temp_c):
     if temp_c >= 55:
@@ -24,96 +17,75 @@ def get_status(temp_c):
 
 @router.get("/status")
 async def monitor_current_status():
-    """Get current thermal status using AI model predictions"""
-    
+    assets = get_all_assets()
     results = []
-    for asset_id, props in assets.items():
+    alerts_triggered = 0
+    
+    for asset in assets:
         temp = predict_temperature(
-            props["ndvi"], 
-            props["ndbi"], 
-            props["ndwi"], 
-            datetime.now().month, 
-            props["city"]
+            asset.get("ndvi", 0.15),
+            asset.get("ndbi", 0.40),
+            asset.get("ndwi", -0.10),
+            datetime.now().month,
+            asset.get("city", "Nigeria")
         )
         
+        status = get_status(temp)
+        
+        # Save alert if critical or high
+        if status in ["critical", "high"]:
+            save_alert(asset["asset_id"], status, f"Temperature reached {temp:.1f}°C", temp)
+            alerts_triggered += 1
+        
         results.append({
-            "asset_id": asset_id,
-            "type": props["type"],
+            "asset_id": asset["asset_id"],
+            "name": asset.get("name", asset["asset_id"]),
+            "type": asset.get("type", "transformer"),
+            "voltage_kv": asset.get("voltage_kv", "Unknown"),
             "temperature_c": temp,
-            "status": get_status(temp),
-            "city": props["city"]
+            "satellite_lst": asset.get("lst_celsius", None),
+            "status": status
         })
     
     return {
         "timestamp": datetime.now().isoformat(),
         "source": "ai_model_prediction",
+        "total_assets": len(results),
+        "alerts_triggered": alerts_triggered,
         "assets": results
     }
 
 @router.get("/status/{asset_id}")
 async def monitor_asset_status(asset_id: str):
-    """Get current status of a single asset"""
+    asset = get_asset(asset_id)
     
-    if asset_id not in assets:
+    if not asset:
         return {"error": "Asset not found"}
     
-    props = assets[asset_id]
     temp = predict_temperature(
-        props["ndvi"], 
-        props["ndbi"], 
-        props["ndwi"], 
-        datetime.now().month, 
-        props["city"]
+        asset.get("ndvi", 0.15),
+        asset.get("ndbi", 0.40),
+        asset.get("ndwi", -0.10),
+        datetime.now().month,
+        asset.get("city", "Nigeria")
     )
     
     return {
         "asset_id": asset_id,
-        "type": props["type"],
-        "city": props["city"],
-        "temperature_c": temp,
+        "name": asset.get("name", asset_id),
+        "type": asset.get("type", "transformer"),
+        "voltage_kv": asset.get("voltage_kv", "Unknown"),
+        "location": {"lat": asset["latitude"], "lon": asset["longitude"]},
+        "current_temperature_c": temp,
+        "satellite_lst_c": asset.get("lst_celsius", None),
+        "ndvi": asset.get("ndvi", None),
+        "ndbi": asset.get("ndbi", None),
+        "ndwi": asset.get("ndwi", None),
         "status": get_status(temp),
-        "last_updated": datetime.now().isoformat(),
-        "source": "ai_model_prediction"
+        "last_updated": datetime.now().isoformat()
     }
 
 @router.get("/alerts")
-async def get_recent_alerts(limit: int = 20):
-    """Generate alerts based on AI predictions"""
-    
-    alerts = []
-    for asset_id, props in assets.items():
-        temp = predict_temperature(
-            props["ndvi"], 
-            props["ndbi"], 
-            props["ndwi"], 
-            datetime.now().month, 
-            props["city"]
-        )
-        
-        if temp >= 48:
-            alerts.append({
-                "asset_id": asset_id,
-                "type": props["type"],
-                "message": f"Temperature reached {temp}°C",
-                "severity": get_status(temp),
-                "time": datetime.now().isoformat()
-            })
-    
-    return {"alerts": alerts[:limit]}
-
-@router.get("/alerts/{asset_id}")
-async def get_asset_alert_history(asset_id: str, limit: int = 10):
-    """Get alert history for a specific asset"""
-    
-    if asset_id not in assets:
-        return {"error": "Asset not found"}
-    
-    # In production, fetch from database
-    # For now, generate mock history
-    return {
-        "asset_id": asset_id,
-        "alerts": [
-            {"message": "Temperature exceeded threshold", "severity": "high", "time": "2026-04-19T14:30:00"},
-            {"message": "Temperature returned to normal", "severity": "info", "time": "2026-04-19T18:00:00"},
-        ][:limit]
-    }
+async def get_recent_alerts_endpoint(limit: int = 20):
+    alerts = get_recent_alerts(limit)
+    return {"alerts": alerts, "total": len(alerts)}

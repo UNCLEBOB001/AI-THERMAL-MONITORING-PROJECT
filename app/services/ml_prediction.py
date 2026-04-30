@@ -42,38 +42,23 @@ def predict_temperature(ndvi, ndbi, ndwi, month, city):
 
 async def predict_asset_failure(asset_id: str, forecast_hours: int = 6):
     """Predict failure probability for an asset"""
+    from app.services.db_service import get_asset
     
-    # This is where you would fetch historical data for the asset
-    # For now, use mock data with temperature from model
+    asset = get_asset(asset_id)
+    if not asset:
+        return {"asset_id": asset_id, "error": "Asset not found"}
     
-    # Mock asset data (in production, fetch from database)
-    mock_assets = {
-        "TR-001": {"ndvi": 0.15, "ndbi": 0.42, "ndwi": -0.10, "city": "Lagos"},
-        "TR-002": {"ndvi": 0.12, "ndbi": 0.45, "ndwi": -0.08, "city": "Lagos"},
-        "RD-001": {"ndvi": 0.18, "ndbi": 0.38, "ndwi": -0.05, "city": "Lagos"},
-        "RF-001": {"ndvi": 0.10, "ndbi": 0.50, "ndwi": -0.12, "city": "Lagos"},
-        "RW-001": {"ndvi": 0.20, "ndbi": 0.35, "ndwi": -0.03, "city": "Abuja"},
-    }
-    
-    if asset_id not in mock_assets:
-        # Return mock for unknown assets
-        return {
-            "asset_id": asset_id,
-            "current_temperature": 42.0,
-            "predicted_temperature_peak": 46.0,
-            "peak_time": (datetime.now() + timedelta(hours=3)).isoformat(),
-            "failure_probability_percent": 45.0,
-            "risk_level": "moderate",
-            "recommended_action": "Monitor closely"
-        }
-    
-    asset = mock_assets[asset_id]
     current_temp = predict_temperature(
-        asset["ndvi"], asset["ndbi"], asset["ndwi"], 
-        datetime.now().month, asset["city"]
+        asset.get('ndvi', 0.15),
+        asset.get('ndbi', 0.40),
+        asset.get('ndwi', -0.10),
+        datetime.now().month,
+        asset.get('city', 'Nigeria')
     )
     
-    # Determine risk level based on temperature
+    # Get satellite LST for comparison
+    satellite_lst = asset.get('lst_celsius', None)
+    
     if current_temp >= 50:
         risk = "critical"
         prob = 85.0
@@ -91,9 +76,15 @@ async def predict_asset_failure(asset_id: str, forecast_hours: int = 6):
         prob = 10.0
         action = "Normal monitoring only"
     
+    # Save prediction to database
+    from app.services.db_service import save_prediction
+    save_prediction(asset_id, current_temp, forecast_hours)
+    
     return {
         "asset_id": asset_id,
+        "asset_name": asset.get('name', asset_id),
         "current_temperature": current_temp,
+        "satellite_temperature": satellite_lst,
         "predicted_temperature_peak": round(current_temp + 4.0, 1),
         "peak_time": (datetime.now() + timedelta(hours=forecast_hours // 2)).isoformat(),
         "failure_probability_percent": prob,

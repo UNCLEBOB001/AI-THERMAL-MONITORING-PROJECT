@@ -6,6 +6,9 @@
         "workspaces": [],
         "folders": [
             {
+                "folderUri": "file:///home/hunterx/Downloads/AI-THERMAL-MONITORING-PROJECT-heat-mapping-layer"
+            },
+            {
                 "folderUri": "file:///home/hunterx/Music/urban_heat_backend"
             }
         ],
@@ -14,7 +17,8 @@
     "windowControlHeight": 35,
     "profileAssociations": {
         "workspaces": {
-            "file:///home/hunterx/Music/urban_heat_backend": "__default__profile__"
+            "file:///home/hunterx/Music/urban_heat_backend": "__default__profile__",
+            "file:///home/hunterx/Downloads/AI-THERMAL-MONITORING-PROJECT-heat-mapping-layer": "__default__profile__"
         },
         "emptyWindows": {}
     },
@@ -43,7 +47,7 @@
             "titleBarHeight": 35,
             "activityBarWidth": 48,
             "sideBarWidth": 300,
-            "auxiliaryBarWidth": 300,
+            "auxiliaryBarWidth": 324,
             "statusBarHeight": 22,
             "windowBorder": false
         }
@@ -54,10 +58,10 @@
             "backupPath": "/home/hunterx/Music/urban_heat_backend/root/Backups/884b176af0bb8897e7e3ab5930c83357",
             "uiState": {
                 "mode": 0,
-                "x": 0,
-                "y": 0,
-                "width": 1536,
-                "height": 820
+                "x": 168,
+                "y": 16,
+                "width": 1200,
+                "height": 806
             }
         },
         "openedWindows": []
@@ -65,9 +69,13 @@
     "windowSplashWorkspaceOverride": {
         "layoutInfo": {
             "sideBarWidth": 300,
-            "auxiliaryBarWidth": 300,
+            "auxiliaryBarWidth": 324,
             "workspaces": {
                 "e720e341443262cf505ec9a4c5a7a8ca": {
+                    "sideBarVisible": true,
+                    "auxiliaryBarVisible": true
+                },
+                "b98c2ef963ddb8fb88a8c1796f7ffb8c": {
                     "sideBarVisible": true,
                     "auxiliaryBarVisible": true
                 }
