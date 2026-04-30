@@ -47,4 +47,5 @@ Thumbs.db
 
 # Supabase local
 supabase/.temp
-EOF
+EOFnode_modules/
+ai_model/training/git.txt
